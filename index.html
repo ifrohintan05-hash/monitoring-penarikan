@@ -6,6 +6,7 @@
   <title>Dashboard Monitoring Penarikan Unit</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
 
@@ -315,8 +316,40 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { position: "right" } }
-        }
+          plugins: {
+            legend: {
+              position: "right",
+              labels: {
+                generateLabels: function(chart) {
+                  const data = chart.data;
+                  const total = data.datasets[0].data.reduce((a, b) => a + b, 0) || 1;
+                  return data.labels.map((label, i) => {
+                    const value = data.datasets[0].data[i];
+                    const pct = Math.round((value / total) * 100);
+                    return {
+                      text: label + " — " + value + " unit (" + pct + "%)",
+                      fillStyle: data.datasets[0].backgroundColor[i],
+                      strokeStyle: data.datasets[0].backgroundColor[i],
+                      hidden: false,
+                      index: i
+                    };
+                  });
+                }
+              }
+            },
+            datalabels: {
+              color: "#ffffff",
+              font: { weight: "bold", size: 13 },
+              formatter: function(value, ctx) {
+                const total = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1;
+                const pct = Math.round((value / total) * 100);
+                return value + "\n(" + pct + "%)";
+              },
+              textAlign: "center"
+            }
+          }
+        },
+        plugins: (typeof ChartDataLabels !== "undefined") ? [ChartDataLabels] : []
       });
 
       const typeMap = {};

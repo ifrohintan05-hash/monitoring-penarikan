@@ -230,11 +230,11 @@
     let typeChartInstance = null;
 
     const STATUS_COLORS = {
-      INVESTIGATE: { badge: "bg-red-100 text-red-700 border-red-200", hex: "#ef4444", label: "Investigate (Pencarian)" },
-      REPO:        { badge: "bg-amber-100 text-amber-800 border-amber-200", hex: "#f59e0b", label: "Repo (Proses Tarik)" },
-      REPAIR:      { badge: "bg-blue-100 text-blue-700 border-blue-200", hex: "#3b82f6", label: "Repair (Perbaikan)" },
-      RTO:         { badge: "bg-teal-100 text-teal-700 border-teal-200", hex: "#14b8a6", label: "RTO" },
-      SOLD:        { badge: "bg-emerald-100 text-emerald-700 border-emerald-200", hex: "#10b981", label: "Sold (Terjual)" }
+      INVESTIGATE: { badge: "bg-red-100 text-red-700 border-red-200", hex: "#dc2626", label: "Investigate (Pencarian)" },
+      REPO:        { badge: "bg-yellow-100 text-yellow-800 border-yellow-300", hex: "#facc15", label: "Repo (Proses Tarik)" },
+      REPAIR:      { badge: "bg-sky-100 text-sky-700 border-sky-200", hex: "#60a5fa", label: "Repair (Perbaikan)" },
+      RTO:         { badge: "bg-green-100 text-green-800 border-green-200", hex: "#166534", label: "RTO" },
+      SOLD:        { badge: "bg-lime-100 text-lime-800 border-lime-300", hex: "#a3e635", label: "Sold (Terjual)" }
     };
 
     function saveUnits() {
@@ -282,12 +282,12 @@
       units.forEach(u => { if (counts[u.status] !== undefined) counts[u.status]++; });
 
       const cards = [
-        { key: "TOTAL", title: "Total Unit", color: "border-slate-700 text-slate-800", filter: "" },
-        { key: "INVESTIGATE", title: "Investigate", color: "border-red-500 text-red-600", filter: "INVESTIGATE" },
-        { key: "REPO", title: "Repo / Tarik", color: "border-amber-500 text-amber-600", filter: "REPO" },
-        { key: "REPAIR", title: "Repair", color: "border-blue-500 text-blue-600", filter: "REPAIR" },
-        { key: "RTO", title: "RTO", color: "border-teal-500 text-teal-600", filter: "RTO" },
-        { key: "SOLD", title: "Sold", color: "border-emerald-500 text-emerald-600", filter: "SOLD" }
+        { key: "TOTAL", title: "Total Unit", color: "border-blue-900 text-blue-900", filter: "" },
+        { key: "INVESTIGATE", title: "Investigate", color: "border-red-600 text-red-600", filter: "INVESTIGATE" },
+        { key: "REPO", title: "Repo / Tarik", color: "border-yellow-400 text-yellow-600", filter: "REPO" },
+        { key: "REPAIR", title: "Repair", color: "border-sky-400 text-sky-600", filter: "REPAIR" },
+        { key: "RTO", title: "RTO", color: "border-green-800 text-green-800", filter: "RTO" },
+        { key: "SOLD", title: "Sold", color: "border-lime-400 text-lime-600", filter: "SOLD" }
       ];
 
       document.getElementById("kpiCards").innerHTML = cards.map(c => `
@@ -299,18 +299,21 @@
       `).join("");
 
       // Keterangan di atas kotak-kotak KPI (angka ikut berubah kalau data berubah)
+      // Warna label dibuat bold dengan warna statusnya; untuk warna terang
+      // (kuning, biru muda, hijau stabilo) teksnya dibuat sedikit lebih gelap
+      // supaya tetap terbaca di atas putih, sementara titiknya tetap terang.
       const statusDefs = [
-        { key: "TOTAL", label: "Total Unit", desc: "unit yang akan ditarik", color: "#334155" },
-        { key: "INVESTIGATE", label: "Investigate", desc: "unit penarikan yang belum diketahui tempatnya", color: STATUS_COLORS.INVESTIGATE.hex },
-        { key: "REPO", label: "Repo / Tarik", desc: "unit penarikan yang sudah diketahui tempatnya", color: STATUS_COLORS.REPO.hex },
-        { key: "REPAIR", label: "Repair", desc: "unit yang sedang on progress repair", color: STATUS_COLORS.REPAIR.hex },
-        { key: "RTO", label: "RTO", desc: "unit yang telah selesai repair dan ready RTO", color: STATUS_COLORS.RTO.hex },
-        { key: "SOLD", label: "Sold", desc: "unit yang sudah terjual", color: STATUS_COLORS.SOLD.hex }
+        { key: "TOTAL", label: "Total Unit", desc: "unit yang akan ditarik", color: "#1e3a8a", text: "#1e3a8a" },
+        { key: "INVESTIGATE", label: "Investigate", desc: "unit penarikan yang belum diketahui tempatnya", color: STATUS_COLORS.INVESTIGATE.hex, text: "#dc2626" },
+        { key: "REPO", label: "Repo / Tarik", desc: "unit penarikan yang sudah diketahui tempatnya", color: STATUS_COLORS.REPO.hex, text: "#a16207" },
+        { key: "REPAIR", label: "Repair", desc: "unit yang sedang on progress repair", color: STATUS_COLORS.REPAIR.hex, text: "#0284c7" },
+        { key: "RTO", label: "RTO", desc: "unit yang telah selesai repair dan ready RTO", color: STATUS_COLORS.RTO.hex, text: "#166534" },
+        { key: "SOLD", label: "Sold", desc: "unit yang sudah terjual", color: STATUS_COLORS.SOLD.hex, text: "#4d7c0f" }
       ];
       const defsEl = document.getElementById("statusDefs");
       if (defsEl) {
         defsEl.innerHTML = statusDefs.map((n, i) =>
-          '<li class="flex items-start gap-2"><span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style="background:' + n.color + '"></span><span><span class="font-semibold text-slate-700">' + (i + 1) + '. ' + n.label + ' — ' + counts[n.key] + ' unit</span><span class="text-slate-500"> — ' + n.desc + '</span></span></li>'
+          '<li class="flex items-start gap-2"><span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style="background:' + n.color + '"></span><span><span class="font-bold" style="color:' + n.text + '">' + (i + 1) + '. ' + n.label + ' — ' + counts[n.key] + ' unit</span><span class="text-slate-500"> — ' + n.desc + '</span></span></li>'
         ).join("");
       }
     }
@@ -360,7 +363,12 @@
               }
             },
             datalabels: {
-              color: "#ffffff",
+              // Teks putih di potongan gelap (merah, hijau tua), teks gelap di
+              // potongan terang (kuning, biru muda, hijau stabilo) supaya terbaca.
+              color: function(ctx) {
+                const lightSlices = ["REPO", "REPAIR", "SOLD"];
+                return lightSlices.indexOf(statusOrder[ctx.dataIndex]) >= 0 ? "#1e293b" : "#ffffff";
+              },
               font: { weight: "bold", size: 13 },
               formatter: function(value, ctx) {
                 const total = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1;

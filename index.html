@@ -228,10 +228,15 @@
     let statusChartInstance = null;
     let typeChartInstance = null;
 
-    // Data dibaca LANGSUNG dari Google Sheet (Publish to web, format CSV)
-    // setiap halaman dibuka. Kalau Sheet tidak bisa dibaca (misalnya tidak
-    // ada sinyal), web memakai data terakhir yang tersimpan di file ini
+    // Data dibaca LANGSUNG dari Sheet aslinya setiap halaman dibuka,
+    // lewat alamat baca Google (gviz) — bukan dari salinan Publish to web,
+    // supaya perubahan di Sheet langsung terlihat tanpa menunggu salinan
+    // diperbarui Google. Kalau Sheet aslinya tidak bisa dibaca (misalnya
+    // tidak ada sinyal), web mencoba salinan Publish to web (CSV); kalau
+    // itu pun gagal, web memakai data terakhir yang tersimpan di file ini
     // (INITIAL_DATA) dan menampilkan catatan di bawah.
+    const SHEET_ID = "1lyXUQ027REHr1X87r1bgmGv6jZJ7m04zJR0ZxSsVY7I";
+    const SHEET_GVIZ_URL = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:json&sheet=Sheet1";
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTDhD29UA3BMPYj0oYF4AdF3UVIfUck4o74BfqPzTg6afiK7PoI7ez1NZyVnqNkg_XK6_hPiP-cQLDF/pub?gid=0&single=true&output=csv";
     let sheetLive = false;
 
@@ -295,14 +300,48 @@
       return out;
     }
 
+    // Membaca jawaban Google (gviz) menjadi baris-baris seperti hasil
+    // parseCSV: baris pertama = judul kolom, sisanya = isi. Untuk tanggal
+    // dipakai tulisan yang tampil di Sheet (misalnya "13-Jan-2025").
+    function rowsFromGviz(text) {
+      const start = text.indexOf("{");
+      const end = text.lastIndexOf("}");
+      if (start < 0 || end < 0) throw new Error("Jawaban Google tidak dikenal");
+      const data = JSON.parse(text.slice(start, end + 1));
+      if (!data.table || !data.table.cols) throw new Error("Sheet tidak terbaca");
+      const val = c => {
+        if (!c) return "";
+        if (c.f !== undefined && c.f !== null && c.f !== "") return String(c.f);
+        if (c.v === undefined || c.v === null) return "";
+        return String(c.v);
+      };
+      const rows = [data.table.cols.map(c => c.label || "")];
+      (data.table.rows || []).forEach(r => rows.push((r.c || []).map(val)));
+      return rows;
+    }
+
     async function loadFromSheet() {
-      if (!SHEET_CSV_URL || SHEET_CSV_URL.indexOf("__SHEET_CSV_URL__") === 0) {
-        setDataNote("Data tersimpan di file ini (belum tersambung ke Google Sheet).");
-        return;
-      }
       setDataNote("Memuat data terbaru dari Google Sheet…");
       try {
-        const res = await fetch(SHEET_CSV_URL + (SHEET_CSV_URL.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
+        // 1) Coba Sheet aslinya dulu (gviz) — datanya langsung, tanpa salinan.
+        const res = await fetch(SHEET_GVIZ_URL + "&t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const fresh = rowsToUnits(rowsFromGviz(await res.text()));
+        if (!fresh.length) throw new Error("Sheet kosong");
+        units = fresh;
+        sheetLive = true;
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        refreshAll();
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        setDataNote("Data langsung dari Google Sheet • diperbarui " + hh + "." + mm + " • " + units.length + " unit — ubah status di Sheet, lalu refresh halaman ini.");
+        return;
+      } catch (e) {
+        // 2) Kalau Sheet aslinya tidak bisa dibaca, coba salinan Publish to web.
+      }
+      try {
+        const res = await fetch(SHEET_CSV_URL + "&t=" + Date.now(), { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const fresh = rowsToUnits(parseCSV(await res.text()));
         if (!fresh.length) throw new Error("Sheet kosong");
@@ -313,8 +352,8 @@
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, "0");
         const mm = String(now.getMinutes()).padStart(2, "0");
-        setDataNote("Data langsung dari Google Sheet • diperbarui " + hh + "." + mm + " • " + units.length + " unit — ubah status di Sheet, lalu refresh halaman ini.");
-      } catch (e) {
+        setDataNote("Data dari salinan Google Sheet • diperbarui " + hh + "." + mm + " • " + units.length + " unit — salinan ini bisa tertinggal beberapa menit dari Sheet aslinya.");
+      } catch (e2) {
         sheetLive = false;
         setDataNote("Tidak bisa membaca Google Sheet saat ini — menampilkan data terakhir tersimpan di file ini. Periksa sinyal, lalu tekan Refresh Data.");
       }

@@ -37,12 +37,6 @@
 
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- Keterangan Status (di atas kotak-kotak KPI) -->
-    <section class="bg-white p-4 md:p-5 rounded-xl shadow-sm border border-slate-200">
-      <h2 class="text-sm font-semibold text-slate-700 mb-3">Keterangan Status</h2>
-      <ol id="statusDefs" class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-xs md:text-sm text-slate-600"></ol>
-    </section>
-
     <!-- KPI Cards -->
     <section id="kpiCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4"></section>
 
@@ -299,24 +293,6 @@
         </div>
       `).join("");
 
-      // Keterangan di atas kotak-kotak KPI (angka ikut berubah kalau data berubah)
-      // Warna label dibuat bold dengan warna statusnya; untuk warna terang
-      // (kuning, biru muda, hijau stabilo) teksnya dibuat sedikit lebih gelap
-      // supaya tetap terbaca di atas putih, sementara titiknya tetap terang.
-      const statusDefs = [
-        { key: "TOTAL", label: "Total Unit", desc: "unit yang akan ditarik", color: "#1e3a8a", text: "#1e3a8a" },
-        { key: "INVESTIGATE", label: "Investigate", desc: "unit penarikan yang belum diketahui tempatnya", color: STATUS_COLORS.INVESTIGATE.hex, text: "#dc2626" },
-        { key: "REPO", label: "Repo / Tarik", desc: "unit penarikan yang sudah diketahui tempatnya", color: STATUS_COLORS.REPO.hex, text: "#a16207" },
-        { key: "REPAIR", label: "Repair", desc: "unit yang sedang on progress repair", color: STATUS_COLORS.REPAIR.hex, text: "#0284c7" },
-        { key: "RTO", label: "RTO", desc: "unit yang telah selesai repair dan ready RTO", color: STATUS_COLORS.RTO.hex, text: "#166534" },
-        { key: "SOLD", label: "Sold", desc: "unit yang sudah terjual", color: STATUS_COLORS.SOLD.hex, text: "#4d7c0f" }
-      ];
-      const defsEl = document.getElementById("statusDefs");
-      if (defsEl) {
-        defsEl.innerHTML = statusDefs.map((n, i) =>
-          '<li class="flex items-start gap-2"><span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style="background:' + n.color + '"></span><span><span class="font-bold" style="color:' + n.text + '">' + (i + 1) + '. ' + n.label + ' — ' + counts[n.key] + ' unit</span><span class="text-slate-500"> — ' + n.desc + '</span></span></li>'
-        ).join("");
-      }
     }
 
     function quickFilter(status) {

@@ -37,6 +37,11 @@
 
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
+    <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+      <span id="dataSourceNote">Memuat data dari Google Sheet…</span>
+      <button onclick="loadFromSheet()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium px-2.5 py-1 rounded-lg transition">↻ Refresh Data</button>
+    </div>
+
     <!-- KPI Cards -->
     <section id="kpiCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4"></section>
 
@@ -222,6 +227,98 @@
     let units = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(INITIAL_DATA);
     let statusChartInstance = null;
     let typeChartInstance = null;
+
+    // Data dibaca LANGSUNG dari Google Sheet (Publish to web, format CSV)
+    // setiap halaman dibuka. Kalau Sheet tidak bisa dibaca (misalnya tidak
+    // ada sinyal), web memakai data terakhir yang tersimpan di file ini
+    // (INITIAL_DATA) dan menampilkan catatan di bawah.
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTDhD29UA3BMPYj0oYF4AdF3UVIfUck4o74BfqPzTg6afiK7PoI7ez1NZyVnqNkg_XK6_hPiP-cQLDF/pub?gid=0&single=true&output=csv";
+    let sheetLive = false;
+
+    function setDataNote(text) {
+      const el = document.getElementById("dataSourceNote");
+      if (el) el.textContent = text;
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cur = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (text[i + 1] === '"') { cur += '"'; i++; }
+            else inQuotes = false;
+          } else cur += ch;
+        } else if (ch === '"') inQuotes = true;
+        else if (ch === ',') { row.push(cur); cur = ""; }
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && text[i + 1] === '\n') i++;
+          row.push(cur); cur = "";
+          if (row.some(c => c.trim() !== "")) rows.push(row);
+          row = [];
+        } else cur += ch;
+      }
+      if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+      return rows;
+    }
+
+    function rowsToUnits(rows) {
+      if (!rows.length) return [];
+      const header = rows[0].map(h => (h || "").trim().toLowerCase());
+      const idx = name => header.indexOf(name);
+      const col = {
+        no: idx("no"), customer: idx("customer"), pjbNo: idx("pjb no."),
+        pjbDate: idx("pjb date"), type: idx("type"), class: idx("class"),
+        model: idx("model"), brand: idx("brand"), serial: idx("serial number"),
+        location: idx("location"), status: idx("status"),
+        remarks: idx("remarks"), update: idx("update")
+      };
+      const get = (r, i) => (i >= 0 && i < r.length ? (r[i] || "").trim() : "");
+      const out = [];
+      for (let k = 1; k < rows.length; k++) {
+        const r = rows[k];
+        const serial = get(r, col.serial);
+        const status = get(r, col.status).toUpperCase();
+        if (!serial) continue;
+        if (["INVESTIGATE", "REPO", "REPAIR", "RTO", "SOLD"].indexOf(status) < 0) continue;
+        out.push({
+          no: parseInt(get(r, col.no), 10) || out.length + 1,
+          customer: get(r, col.customer), pjbNo: get(r, col.pjbNo),
+          pjbDate: get(r, col.pjbDate), type: get(r, col.type),
+          class: get(r, col.class), model: get(r, col.model),
+          brand: get(r, col.brand), serial: serial,
+          location: get(r, col.location), status: status,
+          remarks: get(r, col.remarks), update: get(r, col.update)
+        });
+      }
+      return out;
+    }
+
+    async function loadFromSheet() {
+      if (!SHEET_CSV_URL || SHEET_CSV_URL.indexOf("__SHEET_CSV_URL__") === 0) {
+        setDataNote("Data tersimpan di file ini (belum tersambung ke Google Sheet).");
+        return;
+      }
+      setDataNote("Memuat data terbaru dari Google Sheet…");
+      try {
+        const res = await fetch(SHEET_CSV_URL + (SHEET_CSV_URL.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const fresh = rowsToUnits(parseCSV(await res.text()));
+        if (!fresh.length) throw new Error("Sheet kosong");
+        units = fresh;
+        sheetLive = true;
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        refreshAll();
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        setDataNote("Data langsung dari Google Sheet • diperbarui " + hh + "." + mm + " • " + units.length + " unit — ubah status di Sheet, lalu refresh halaman ini.");
+      } catch (e) {
+        sheetLive = false;
+        setDataNote("Tidak bisa membaca Google Sheet saat ini — menampilkan data terakhir tersimpan di file ini. Periksa sinyal, lalu tekan Refresh Data.");
+      }
+    }
 
     const STATUS_COLORS = {
       INVESTIGATE: { badge: "bg-red-100 text-red-700 border-red-200", hex: "#dc2626", label: "Investigate (Pencarian)" },
@@ -580,6 +677,7 @@
     });
 
     refreshAll();
+    loadFromSheet();
   </script>
 </body>
 </html>

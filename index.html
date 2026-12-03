@@ -282,18 +282,19 @@
       units.forEach(u => { if (counts[u.status] !== undefined) counts[u.status]++; });
 
       const cards = [
-        { key: "TOTAL", title: "Total Unit", color: "border-blue-900 text-blue-900", filter: "" },
-        { key: "INVESTIGATE", title: "Investigate", color: "border-red-600 text-red-600", filter: "INVESTIGATE" },
-        { key: "REPO", title: "Repo / Tarik", color: "border-yellow-400 text-yellow-600", filter: "REPO" },
-        { key: "REPAIR", title: "Repair", color: "border-sky-400 text-sky-600", filter: "REPAIR" },
-        { key: "RTO", title: "RTO", color: "border-green-800 text-green-800", filter: "RTO" },
-        { key: "SOLD", title: "Sold", color: "border-lime-400 text-lime-600", filter: "SOLD" }
+        { key: "TOTAL", title: "Total Unit", desc: "unit yang akan ditarik", color: "border-blue-900 text-blue-900", filter: "" },
+        { key: "INVESTIGATE", title: "Investigate", desc: "unit penarikan yang belum diketahui tempatnya", color: "border-red-600 text-red-600", filter: "INVESTIGATE" },
+        { key: "REPO", title: "Repo / Tarik", desc: "unit penarikan yang sudah diketahui tempatnya", color: "border-yellow-400 text-yellow-600", filter: "REPO" },
+        { key: "REPAIR", title: "Repair", desc: "unit yang sedang on progress repair", color: "border-sky-400 text-sky-600", filter: "REPAIR" },
+        { key: "RTO", title: "RTO", desc: "unit yang telah selesai repair dan ready RTO", color: "border-green-800 text-green-800", filter: "RTO" },
+        { key: "SOLD", title: "Sold", desc: "unit yang sudah terjual", color: "border-lime-400 text-lime-600", filter: "SOLD" }
       ];
 
       document.getElementById("kpiCards").innerHTML = cards.map(c => `
         <div onclick="quickFilter('${c.filter}')" class="cursor-pointer bg-white p-4 rounded-xl shadow-sm border-l-4 ${c.color} hover:shadow-md transition">
           <div class="text-xs font-medium text-slate-500 uppercase">${c.title}</div>
           <div class="text-2xl font-bold mt-1">${counts[c.key]}</div>
+          <div class="text-[11px] leading-snug text-slate-500 mt-1">${c.desc}</div>
           <div class="text-[11px] text-slate-400 mt-1">${((counts[c.key] / (units.length || 1)) * 100).toFixed(0)}% dari total</div>
         </div>
       `).join("");

@@ -18,18 +18,8 @@
         <p class="text-xs text-slate-400">Pelacakan Status Investigate, Repo, Repair, RTO & Sold</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <label class="cursor-pointer bg-slate-700 hover:bg-slate-600 text-xs font-medium px-3 py-2 rounded-lg transition">
-          Import CSV
-          <input type="file" id="csvInput" accept=".csv" class="hidden" />
-        </label>
         <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-xs font-medium px-3 py-2 rounded-lg transition">
           Export CSV
-        </button>
-        <button onclick="openModal()" class="bg-blue-600 hover:bg-blue-500 text-xs font-medium px-3 py-2 rounded-lg transition">
-          + Tambah Unit
-        </button>
-        <button onclick="resetData()" class="bg-rose-700 hover:bg-rose-600 text-xs font-medium px-3 py-2 rounded-lg transition" title="Kembalikan ke data awal">
-          Reset Data
         </button>
       </div>
     </div>
@@ -89,7 +79,7 @@
     <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-200 flex justify-between items-center">
         <h2 class="text-sm font-semibold text-slate-700">Daftar Unit (<span id="rowCount">0</span>)</h2>
-        <span class="text-xs text-slate-400">Klik tombol "Edit" untuk mengubah status atau catatan</span>
+        <span class="text-xs text-slate-400">Hanya bisa dilihat — ubah data lewat Google Sheet</span>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs md:text-sm">
@@ -101,7 +91,6 @@
               <th class="px-3 py-3">Location</th>
               <th class="px-3 py-3">Status</th>
               <th class="px-3 py-3">Remarks & Update</th>
-              <th class="px-3 py-3 text-center">Aksi</th>
             </tr>
           </thead>
           <tbody id="tableBody" class="divide-y divide-slate-200"></tbody>
@@ -109,77 +98,6 @@
       </div>
     </section>
   </main>
-
-  <!-- Modal Edit / Tambah -->
-  <div id="unitModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-xl max-w-2xl w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto">
-      <div class="flex justify-between items-center mb-4">
-        <h3 id="modalTitle" class="text-lg font-bold">Edit Data Unit</h3>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
-      </div>
-      <form id="unitForm" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-        <input type="hidden" id="editIndex" />
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Customer</label>
-          <input id="fCustomer" required class="w-full border rounded-lg px-3 py-2" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">PJB No.</label>
-          <input id="fPjbNo" class="w-full border rounded-lg px-3 py-2" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">PJB Date</label>
-          <input id="fPjbDate" placeholder="cth: 13-Jan-2025" class="w-full border rounded-lg px-3 py-2" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Type</label>
-          <input id="fType" required placeholder="Excavator / Bulldozer / Dump Truck" class="w-full border rounded-lg px-3 py-2" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Class</label>
-          <input id="fClass" class="w-full border rounded-lg px-3 py-2" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Model</label>
-          <input id="fModel" class="w-full border rounded-lg px-3 py-2" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Brand</label>
-          <input id="fBrand" class="w-full border rounded-lg px-3 py-2" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Serial Number</label>
-          <input id="fSerial" required class="w-full border rounded-lg px-3 py-2" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Location</label>
-          <input id="fLocation" class="w-full border rounded-lg px-3 py-2" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Status</label>
-          <select id="fStatus" class="w-full border rounded-lg px-3 py-2 bg-white">
-            <option value="INVESTIGATE">INVESTIGATE</option>
-            <option value="REPO">REPO</option>
-            <option value="REPAIR">REPAIR</option>
-            <option value="RTO">RTO</option>
-            <option value="SOLD">SOLD</option>
-          </select>
-        </div>
-        <div class="md:col-span-2">
-          <label class="block text-xs font-medium text-slate-600 mb-1">Update Terakhir</label>
-          <input id="fUpdate" class="w-full border rounded-lg px-3 py-2" />
-        </div>
-        <div class="md:col-span-2">
-          <label class="block text-xs font-medium text-slate-600 mb-1">Remarks</label>
-          <textarea id="fRemarks" rows="3" class="w-full border rounded-lg px-3 py-2"></textarea>
-        </div>
-        <div class="md:col-span-2 flex justify-end gap-2 mt-2">
-          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border text-slate-600 hover:bg-slate-50">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-500">Simpan</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
   <script>
     const INITIAL_DATA = [
@@ -223,8 +141,9 @@
       { no: 38, customer: "Rahmat Wiraldi", pjbNo: "", pjbDate: "", type: "Excavator", class: "Exca Midle", model: "ME215", brand: "Matador Shantui Excavator", serial: "66SE21EWNR5004269", location: "BATANG ASAI, JAMBI", status: "INVESTIGATE", remarks: "- Delivery : 20/08/2025\n- Commissioning : 10/09/2025", update: "Pencarian" }
     ];
 
-    const STORAGE_KEY = "monitoring_penarikan_v1";
-    let units = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(INITIAL_DATA);
+    // Web ini hanya untuk dilihat: tidak ada tombol edit, dan data tidak
+    // disimpan di browser siapa pun. Data selalu dibaca dari Google Sheet.
+    let units = structuredClone(INITIAL_DATA);
     let statusChartInstance = null;
     let typeChartInstance = null;
 
@@ -330,7 +249,6 @@
         if (!fresh.length) throw new Error("Sheet kosong");
         units = fresh;
         sheetLive = true;
-        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
         refreshAll();
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, "0");
@@ -347,7 +265,6 @@
         if (!fresh.length) throw new Error("Sheet kosong");
         units = fresh;
         sheetLive = true;
-        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
         refreshAll();
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, "0");
@@ -366,10 +283,6 @@
       RTO:         { badge: "bg-green-100 text-green-800 border-green-200", hex: "#166534", label: "RTO" },
       SOLD:        { badge: "bg-lime-100 text-lime-800 border-lime-300", hex: "#a3e635", label: "Sold (Terjual)" }
     };
-
-    function saveUnits() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(units));
-    }
 
     function escapeHTML(str) {
       return String(str || "").replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -574,70 +487,10 @@
               <div class="font-medium text-slate-700">${escapeHTML(u.update)}</div>
               ${u.remarks ? `<div class="text-xs text-slate-500 whitespace-pre-line mt-1">${escapeHTML(u.remarks)}</div>` : ""}
             </td>
-            <td class="px-3 py-3 text-center">
-              <button onclick="openModal(${u._idx})" class="text-blue-600 hover:text-blue-800 font-medium text-xs px-2 py-1 rounded border border-blue-200 hover:bg-blue-50">
-                Edit
-              </button>
-            </td>
           </tr>
         `;
       }).join("");
     }
-
-    function openModal(idx = null) {
-      const modal = document.getElementById("unitModal");
-      document.getElementById("editIndex").value = idx !== null ? idx : "";
-      document.getElementById("modalTitle").textContent = idx !== null ? `Edit Unit #${units[idx].no}` : "Tambah Unit Baru";
-
-      const u = idx !== null ? units[idx] : { customer:"", pjbNo:"", pjbDate:"", type:"Excavator", class:"", model:"", brand:"", serial:"", location:"", status:"INVESTIGATE", update:"", remarks:"" };
-      document.getElementById("fCustomer").value = u.customer;
-      document.getElementById("fPjbNo").value = u.pjbNo;
-      document.getElementById("fPjbDate").value = u.pjbDate;
-      document.getElementById("fType").value = u.type;
-      document.getElementById("fClass").value = u.class;
-      document.getElementById("fModel").value = u.model;
-      document.getElementById("fBrand").value = u.brand;
-      document.getElementById("fSerial").value = u.serial;
-      document.getElementById("fLocation").value = u.location;
-      document.getElementById("fStatus").value = u.status;
-      document.getElementById("fUpdate").value = u.update;
-      document.getElementById("fRemarks").value = u.remarks;
-
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeModal() {
-      const modal = document.getElementById("unitModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    document.getElementById("unitForm").addEventListener("submit", function(e) {
-      e.preventDefault();
-      const idx = document.getElementById("editIndex").value;
-      const obj = {
-        no: idx !== "" ? units[idx].no : (units.length ? Math.max(...units.map(u => Number(u.no) || 0)) + 1 : 1),
-        customer: document.getElementById("fCustomer").value.trim(),
-        pjbNo: document.getElementById("fPjbNo").value.trim(),
-        pjbDate: document.getElementById("fPjbDate").value.trim(),
-        type: document.getElementById("fType").value.trim(),
-        class: document.getElementById("fClass").value.trim(),
-        model: document.getElementById("fModel").value.trim(),
-        brand: document.getElementById("fBrand").value.trim(),
-        serial: document.getElementById("fSerial").value.trim(),
-        location: document.getElementById("fLocation").value.trim(),
-        status: document.getElementById("fStatus").value,
-        update: document.getElementById("fUpdate").value.trim(),
-        remarks: document.getElementById("fRemarks").value.trim()
-      };
-      if (idx !== "") units[Number(idx)] = obj;
-      else units.push(obj);
-
-      saveUnits();
-      closeModal();
-      refreshAll();
-    });
 
     // RFC-4180 CSV Parser
     function parseCSV(text) {
@@ -661,27 +514,6 @@
       return rows;
     }
 
-    document.getElementById("csvInput").addEventListener("change", function(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        const rows = parseCSV(evt.target.result).filter(r => r.some(c => c.trim() !== ""));
-        if (rows.length < 2) return alert("CSV tidak valid atau kosong.");
-        units = rows.slice(1).map((r, i) => ({
-          no: Number(r[0]) || i + 1,
-          customer: r[1] || "", pjbNo: r[2] || "", pjbDate: r[3] || "",
-          type: r[4] || "", class: r[5] || "", model: r[6] || "", brand: r[7] || "",
-          serial: r[8] || "", location: r[9] || "", status: (r[10] || "INVESTIGATE").toUpperCase(),
-          remarks: r[11] || "", update: r[12] || ""
-        }));
-        saveUnits();
-        refreshAll();
-        alert(`Berhasil mengimpor ${units.length} data unit.`);
-      };
-      reader.readAsText(file);
-    });
-
     function exportCSV() {
       const headers = ["No","Customer","PJB No.","PJB Date","Type","Class","Model","Brand","Serial Number","Location","Status","Remarks","Update"];
       const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
@@ -693,14 +525,6 @@
       a.href = URL.createObjectURL(blob);
       a.download = "Monitoring_Penarikan_Updated.csv";
       a.click();
-    }
-
-    function resetData() {
-      if (confirm("Kembalikan seluruh data ke kondisi file awal?")) {
-        units = structuredClone(INITIAL_DATA);
-        saveUnits();
-        refreshAll();
-      }
     }
 
     function refreshAll() {

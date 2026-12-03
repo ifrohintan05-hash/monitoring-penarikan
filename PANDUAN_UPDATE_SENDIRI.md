@@ -14,10 +14,11 @@ lalu refresh link webnya — selesai, tidak perlu buka GitHub lagi.
 Sheet-nya: **Monitoring Penarikan** di Google Drive.
 Web-nya menampilkan isi Sheet itu apa adanya, setiap halaman dibuka.
 
-Jangan ubah status lewat tombol **Edit di webnya** — itu cuma tersimpan di
-HP/laptop sendiri (localStorage), tidak masuk ke Sheet, dan tidak dilihat
-orang lain. Lain kali halaman dibuka, webnya baca lagi dari Sheet, jadi
-ubahan lewat tombol Edit itu akan hilang.
+Webnya **tidak punya tombol edit sama sekali** — siapa pun yang membuka
+linknya hanya bisa melihat dan refresh. Jadi tidak ada orang yang bisa
+mengubah data dari webnya. Kalau ada yang mau mengubah data, dia harus
+minta persetujuan dulu ke Tuan Putri, karena yang bisa mengubah data
+hanya orang yang punya akses edit ke Sheet ini.
 
 ## Ubah status unit — caranya sekarang
 
@@ -137,7 +138,6 @@ Simpan seperti langkah 4 di atas.
 - **Jangan ubah kata status di dalam `index.html`** — itu sudah tidak
   berpengaruh lagi. Webnya selalu baca dari Sheet setiap dibuka, jadi
   ubahan di file itu akan tertimpa isi Sheet. Ubah status hanya di Sheet.
-
 ## Kalau malas update sendiri
 
 Untuk ubah judul atau warna, bilang saja ke Island, contoh pesannya:
@@ -150,6 +150,7 @@ jam 8 dan akan kabari kalau ada perubahan.
 
 ---
 *Diperbarui 3 Des 2026 — web sekarang membaca Sheet aslinya langsung
-(setelah perubahan 3 Des 2026 jam 14:05). Data contoh di panduan ini
-sesuai Sheet per 3 Des 2026: 38 unit — INVESTIGATE 8, REPO 7, REPAIR 5,
-RTO 5, SOLD 13.*
+(setelah perubahan 3 Des 2026 jam 14:05), dan sejak 3 Des 2026 sore webnya
+hanya bisa dilihat, tidak bisa diedit — ubah data hanya lewat Sheet.
+Data contoh di panduan ini sesuai Sheet per 3 Des 2026 sore: 39 unit —
+INVESTIGATE 8, REPO 8, REPAIR 5, RTO 5, SOLD 13.*

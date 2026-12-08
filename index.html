@@ -283,7 +283,7 @@
       REPO:        { badge: "bg-yellow-100 text-yellow-800 border-yellow-300", hex: "#facc15", label: "Repo (Proses Tarik)" },
       REPAIR:      { badge: "bg-sky-100 text-sky-700 border-sky-200", hex: "#60a5fa", label: "Repair (Perbaikan)" },
       RTO:         { badge: "bg-green-100 text-green-800 border-green-200", hex: "#166534", label: "RTO" },
-      PAID:        { badge: "bg-lime-100 text-lime-800 border-lime-300", hex: "#a3e635", label: "Paid (Terbayar)" }
+      PAID:        { badge: "bg-lime-100 text-lime-800 border-lime-300", hex: "#a3e635", label: "Paid (Lunas)" }
     };
 
     function escapeHTML(str) {
@@ -413,7 +413,7 @@
       // Chart per tipe alat dibuat bertumpuk (stacked) per status, dengan warna
       // yang sama seperti keterangan status: merah Investigate, kuning Repo,
       // biru muda Repair, hijau tua RTO, hijau stabilo Paid. Jadi tiap batang
-      // menunjukkan berapa unit tipe itu yang lagi RTO, sudah dibayar, dst.
+      // menunjukkan berapa unit tipe itu yang lagi RTO, sudah lunas, dst.
       const typeLabels = [];
       units.forEach(u => { const t = u.type || "Lainnya"; if (typeLabels.indexOf(t) < 0) typeLabels.push(t); });
       const statusOrder2 = ["INVESTIGATE", "REPO", "REPAIR", "RTO", "PAID"];

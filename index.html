@@ -15,7 +15,7 @@
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
       <div>
         <h1 class="text-xl font-bold tracking-tight">Monitoring Penarikan Unit MAXIMUS</h1>
-        <p class="text-xs text-slate-400">Pelacakan Status Investigate, Repo, Repair, RTO & Sold</p>
+        <p class="text-xs text-slate-400">Pelacakan Status Investigate, Repo, Repair, RTO & Paid</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-xs font-medium px-3 py-2 rounded-lg transition">
@@ -331,7 +331,7 @@
         { key: "REPO", title: "Repo / Tarik", desc: "Unit penarikan yang sudah diketahui tempatnya", color: "border-yellow-400 text-yellow-600", filter: "REPO" },
         { key: "REPAIR", title: "Repair", desc: "Unit yang sedang on progress repair", color: "border-sky-400 text-sky-600", filter: "REPAIR" },
         { key: "RTO", title: "RTO", desc: "Unit yang telah selesai repair dan ready RTO", color: "border-green-800 text-green-800", filter: "RTO" },
-        { key: "SOLD", title: "Sold", desc: "Unit yang sudah terjual", color: "border-lime-400 text-lime-600", filter: "SOLD" }
+        { key: "PAID", title: "Paid", desc: "Unit yang sudah lunas", color: "border-lime-400 text-lime-600", filter: "PAID" }
       ];
 
       document.getElementById("kpiCards").innerHTML = cards.map(c => `
@@ -351,7 +351,7 @@
     }
 
     function renderCharts() {
-      const statusOrder = ["INVESTIGATE", "REPO", "REPAIR", "RTO", "SOLD"];
+      const statusOrder = ["INVESTIGATE", "REPO", "REPAIR", "RTO", "PAID"];
       const statusCounts = statusOrder.map(s => units.filter(u => u.status === s).length);
 
       if (statusChartInstance) statusChartInstance.destroy();
@@ -393,7 +393,7 @@
               // Teks putih di potongan gelap (merah, hijau tua), teks gelap di
               // potongan terang (kuning, biru muda, hijau stabilo) supaya terbaca.
               color: function(ctx) {
-                const lightSlices = ["REPO", "REPAIR", "SOLD"];
+                const lightSlices = ["REPO", "REPAIR", "PAID"];
                 return lightSlices.indexOf(statusOrder[ctx.dataIndex]) >= 0 ? "#1e293b" : "#ffffff";
               },
               font: { weight: "bold", size: 13 },
@@ -415,8 +415,8 @@
       // menunjukkan berapa unit tipe itu yang lagi RTO, sudah terjual, dst.
       const typeLabels = [];
       units.forEach(u => { const t = u.type || "Lainnya"; if (typeLabels.indexOf(t) < 0) typeLabels.push(t); });
-      const statusOrder2 = ["INVESTIGATE", "REPO", "REPAIR", "RTO", "SOLD"];
-      const statusLabels = { INVESTIGATE: "Investigate", REPO: "Repo / Tarik", REPAIR: "Repair", RTO: "RTO", SOLD: "Sold" };
+      const statusOrder2 = ["INVESTIGATE", "REPO", "REPAIR", "RTO", "PAID"];
+      const statusLabels = { INVESTIGATE: "Investigate", REPO: "Repo / Tarik", REPAIR: "Repair", RTO: "RTO", PAID: "Paid" };
       const typeDatasets = statusOrder2.map(s => ({
         label: statusLabels[s],
         data: typeLabels.map(t => units.filter(u => (u.type || "Lainnya") === t && u.status === s).length),
@@ -438,7 +438,7 @@
             legend: { display: true, position: "bottom" },
             datalabels: {
               color: function(ctx) {
-                const lightSlices = ["REPO", "REPAIR", "SOLD"];
+                const lightSlices = ["REPO", "REPAIR", "PAID"];
                 return lightSlices.indexOf(statusOrder2[ctx.datasetIndex]) >= 0 ? "#1e293b" : "#ffffff";
               },
               font: { weight: "bold", size: 11 },

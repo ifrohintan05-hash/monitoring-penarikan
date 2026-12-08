@@ -34,7 +34,7 @@ Status yang boleh dipakai, tulis persis begini, huruf besar semua:
 - `REPO` — proses penarikan
 - `REPAIR` — sudah ditarik, lagi repair
 - `RTO` — sudah ditarik, RTO
-- `SOLD` — sudah ditarik, terjual
+- `PAID` — sudah ditarik, sudah dibayar
 
 Jangan pakai kata lain, misal "Sudah Ditarik" atau "Proses" — webnya hanya
 kenal 5 kata di atas. Kalau salah ketik, unit itu tidak tampil di web.
@@ -67,7 +67,7 @@ menjadi:
 `<h1 class="text-xl font-bold tracking-tight">Monitoring Unit Penarikan MATADOR</h1>`
 
 ### 2. Tulisan kecil di bawah judul
-Cari: `Pelacakan Status Investigate, Repo, Repair, RTO & Sold`
+Cari: `Pelacakan Status Investigate, Repo, Repair, RTO & Paid`
 
 Ganti dengan tulisan baru, contoh: `Status unit penarikan — update terbaru
 dari Google Sheet`.
@@ -75,12 +75,12 @@ dari Google Sheet`.
 ### 3. Tulisan di kotak-kotak KPI
 Judul kotak ada di bagian `const cards = [`:
 `title: "Total Unit"`, `title: "Investigate"`, `title: "Repo / Tarik"`,
-`title: "Repair"`, `title: "RTO"`, `title: "Sold"`.
-Ganti tulisan di dalam tanda kutip saja, contoh `title: "Sold"` jadi
-`title: "Terjual"`.
+`title: "Repair"`, `title: "RTO"`, `title: "Paid"`.
+Ganti tulisan di dalam tanda kutip saja, contoh `title: "Paid"` jadi
+`title: "Terbayar"`.
 
 Keterangan di bawah angka kotak ada di baris yang sama, bagian
-`desc: "..."`, contoh `desc: "unit yang sudah terjual"`.
+`desc: "..."`, contoh `desc: "unit yang sudah dibayar"`.
 Ganti tulisan di dalam tanda kutip saja.
 
 ### 4. Simpan dan cek
@@ -99,7 +99,7 @@ Tiap status punya kode warna (6 huruf/angka setelah tanda `#`):
 - REPO kuning: `#facc15`
 - REPAIR biru muda: `#60a5fa`
 - RTO hijau tua: `#166534`
-- SOLD hijau stabilo: `#a3e635`
+- PAID hijau stabilo: `#a3e635`
 
 Cara ganti: Ctrl + F kode warnanya, contoh `#facc15`, lalu ganti hanya
 kode itu dengan kode warna baru, contoh `#f97316` (oranye). Tanda kutip
@@ -153,4 +153,4 @@ jam 8 dan akan kabari kalau ada perubahan.
 (setelah perubahan 3 Des 2026 jam 14:05), dan sejak 3 Des 2026 sore webnya
 hanya bisa dilihat, tidak bisa diedit — ubah data hanya lewat Sheet.
 Data contoh di panduan ini sesuai Sheet per 3 Des 2026 sore: 39 unit —
-INVESTIGATE 8, REPO 8, REPAIR 5, RTO 5, SOLD 13.*
+INVESTIGATE 8, REPO 8, REPAIR 5, RTO 15, PAID 3.*
